@@ -1,10 +1,32 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Download, Edit2, FileText, PlusCircle, Search } from "lucide-react";
+import {
+  CreditCard,
+  Download,
+  FileText,
+  PlusCircle,
+  Search,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { Skeleton } from "../components/ui/skeleton";
 import {
   Table,
@@ -23,6 +45,19 @@ import {
 import { PaymentMethod, SaleStatus } from "../types";
 import type { Sale } from "../types";
 import { exportCustomersToCSV } from "../utils/csvExport";
+import { PAYMENT_MODE_OPTIONS, type PaymentModeValue } from "./SalesFormPage";
+
+// Map frontend payment mode labels to backend PaymentMethod enum values
+function toBackendPaymentMethod(mode: string): PaymentMethod {
+  if (mode === "gpay" || mode === "upi") return PaymentMethod.gpay;
+  return PaymentMethod.cash;
+}
+
+// Human-readable label for any payment mode value
+function paymentModeLabel(mode: string): string {
+  const found = PAYMENT_MODE_OPTIONS.find((o) => o.value === mode);
+  return found ? found.label : mode.charAt(0).toUpperCase() + mode.slice(1);
+}
 
 function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
@@ -47,12 +82,28 @@ function StatusBadge({ status }: { status: SaleStatus }) {
   );
 }
 
+function PaymentModeBadge({ mode }: { mode: string }) {
+  const isGpay = mode === "gpay" || mode === "upi";
+  const isCard = mode === "card" || mode === "netbanking";
+  const className = isGpay
+    ? "bg-blue-100 text-blue-700 border-blue-200 hover:bg-blue-100"
+    : isCard
+      ? "bg-purple-100 text-purple-700 border-purple-200 hover:bg-purple-100"
+      : "bg-green-100 text-green-700 border-green-200 hover:bg-green-100";
+  return (
+    <Badge className={`text-xs font-semibold uppercase ${className}`}>
+      {paymentModeLabel(mode)}
+    </Badge>
+  );
+}
+
 const SKELETON_CELLS = [
   "sl",
   "customer",
   "phone",
   "room",
   "total",
+  "payment",
   "status",
   "actions",
 ];
@@ -69,10 +120,21 @@ function SaleRowSkeleton() {
   );
 }
 
+// Get stored payment mode for a sale id (set during sale creation)
+function getStoredPaymentMode(saleId: bigint): string {
+  return localStorage.getItem(`paymentMode_${saleId.toString()}`) ?? "cash";
+}
+
 export default function SalesPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
+  const [filterMode, setFilterMode] = useState<string>("all");
   const [finishingId, setFinishingId] = useState<bigint | null>(null);
+
+  // Finish sale modal state
+  const [finishSaleTarget, setFinishSaleTarget] = useState<Sale | null>(null);
+  const [finishPaymentMode, setFinishPaymentMode] =
+    useState<PaymentModeValue>("cash");
 
   const { data: sales, isLoading, isError } = useListSales();
   const finishSale = useFinishSale();
@@ -81,20 +143,39 @@ export default function SalesPage() {
 
   const filtered = (sales ?? []).filter((s) => {
     const q = search.toLowerCase();
-    return (
-      s.customerName.toLowerCase().includes(q) || s.phoneNumber.includes(q)
-    );
+    const matchesSearch =
+      s.customerName.toLowerCase().includes(q) || s.phoneNumber.includes(q);
+    if (!matchesSearch) return false;
+    if (filterMode === "all") return true;
+    // Match filter against stored payment mode for pending, or try to guess completed
+    const storedMode = getStoredPaymentMode(s.id);
+    return storedMode === filterMode;
   });
 
-  async function handleFinishSale(sale: Sale) {
+  function openFinishModal(sale: Sale) {
+    const stored = getStoredPaymentMode(sale.id) as PaymentModeValue;
+    setFinishPaymentMode(stored);
+    setFinishSaleTarget(sale);
+  }
+
+  async function handleConfirmFinish() {
+    if (!finishSaleTarget) return;
+    const sale = finishSaleTarget;
+    setFinishSaleTarget(null);
     setFinishingId(sale.id);
     try {
       await finishSale.mutateAsync(sale.id);
+      const backendMethod = toBackendPaymentMethod(finishPaymentMode);
       const invoice = await generateInvoice.mutateAsync({
         saleId: sale.id,
         taxPercent: 0,
-        paymentMethod: PaymentMethod.cash,
+        paymentMethod: backendMethod,
       });
+      // Persist the chosen mode
+      localStorage.setItem(
+        `paymentMode_${sale.id.toString()}`,
+        finishPaymentMode,
+      );
       if (invoice) {
         toast.success("Sale completed! Redirecting to invoice…");
         navigate({
@@ -140,8 +221,8 @@ export default function SalesPage() {
         </Button>
       </div>
 
-      {/* Search + CSV download */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+      {/* Search + Filter + CSV download */}
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center flex-wrap">
         <div className="relative max-w-sm w-full sm:w-auto sm:flex-1">
           <Search
             size={16}
@@ -155,6 +236,28 @@ export default function SalesPage() {
             className="pl-9"
           />
         </div>
+
+        {/* Payment mode filter */}
+        <div className="flex items-center gap-2 shrink-0">
+          <CreditCard size={15} className="text-muted-foreground" />
+          <Select value={filterMode} onValueChange={setFilterMode}>
+            <SelectTrigger
+              data-ocid="filter-payment-mode"
+              className="w-[160px]"
+            >
+              <SelectValue placeholder="Payment mode" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Payments</SelectItem>
+              {PAYMENT_MODE_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <Button
           data-ocid="download-customers-csv-sales"
           onClick={handleDownloadCSV}
@@ -184,6 +287,9 @@ export default function SalesPage() {
               <TableHead className="font-semibold text-foreground text-right hidden sm:table-cell">
                 Total
               </TableHead>
+              <TableHead className="font-semibold text-foreground hidden lg:table-cell">
+                Payment
+              </TableHead>
               <TableHead className="font-semibold text-foreground">
                 Status
               </TableHead>
@@ -201,7 +307,7 @@ export default function SalesPage() {
             {!isLoading && isError && (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={8}
                   className="text-center py-12 text-destructive"
                 >
                   Failed to load sales. Please try again.
@@ -211,7 +317,7 @@ export default function SalesPage() {
 
             {!isLoading && !isError && filtered.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="py-16">
+                <TableCell colSpan={8} className="py-16">
                   <div
                     data-ocid="sales-empty-state"
                     className="flex flex-col items-center gap-3 text-center"
@@ -220,14 +326,16 @@ export default function SalesPage() {
                       <FileText size={28} className="text-primary" />
                     </div>
                     <p className="text-lg font-semibold text-foreground">
-                      {search ? "No matching sales" : "No sales yet"}
+                      {search || filterMode !== "all"
+                        ? "No matching sales"
+                        : "No sales yet"}
                     </p>
                     <p className="text-sm text-muted-foreground max-w-xs">
-                      {search
-                        ? "Try a different search term."
+                      {search || filterMode !== "all"
+                        ? "Try a different search term or filter."
                         : "Create your first sale to get started."}
                     </p>
-                    {!search && (
+                    {!search && filterMode === "all" && (
                       <Button
                         onClick={() => navigate({ to: "/sales/new" })}
                         className="bg-primary text-primary-foreground hover:bg-primary/90 mt-1"
@@ -243,93 +351,147 @@ export default function SalesPage() {
 
             {!isLoading &&
               !isError &&
-              filtered.map((sale, idx) => (
-                <TableRow
-                  key={sale.id.toString()}
-                  data-ocid={`sale-row-${sale.id}`}
-                  className={idx % 2 === 0 ? "bg-background" : "bg-muted/20"}
-                >
-                  <TableCell className="font-mono text-muted-foreground text-sm">
-                    {idx + 1}
-                  </TableCell>
-                  <TableCell className="font-medium text-foreground">
-                    {sale.customerName}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {sale.phoneNumber}
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground max-w-[200px]">
-                    <span className="line-clamp-1">
-                      {sale.items.map((i) => i.roomDescription).join(", ")}
-                    </span>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell text-right font-medium text-foreground">
-                    {formatCurrency(getSaleTotal(sale))}
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={sale.status} />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      {sale.status === SaleStatus.pending && (
-                        <>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            data-ocid={`edit-sale-${sale.id}`}
-                            onClick={() =>
-                              navigate({
-                                to: "/sales/new",
-                                search: { editId: sale.id.toString() },
-                              })
-                            }
-                            aria-label="Edit sale"
-                            className="text-muted-foreground hover:text-foreground h-8 w-8"
-                          >
-                            <Edit2 size={14} />
-                          </Button>
+              filtered.map((sale, idx) => {
+                const storedMode = getStoredPaymentMode(sale.id);
+                return (
+                  <TableRow
+                    key={sale.id.toString()}
+                    data-ocid={`sale-row-${sale.id}`}
+                    className={idx % 2 === 0 ? "bg-background" : "bg-muted/20"}
+                  >
+                    <TableCell className="font-mono text-muted-foreground text-sm">
+                      {idx + 1}
+                    </TableCell>
+                    <TableCell className="font-medium text-foreground">
+                      {sale.customerName}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {sale.phoneNumber}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground max-w-[200px]">
+                      <span className="line-clamp-1">
+                        {sale.items.map((i) => i.roomDescription).join(", ")}
+                      </span>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell text-right font-medium text-foreground">
+                      {formatCurrency(getSaleTotal(sale))}
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <PaymentModeBadge mode={storedMode} />
+                    </TableCell>
+                    <TableCell>
+                      <StatusBadge status={sale.status} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        {sale.status === SaleStatus.pending && (
                           <Button
                             size="sm"
                             data-ocid={`finish-sale-${sale.id}`}
-                            onClick={() => handleFinishSale(sale)}
+                            onClick={() => openFinishModal(sale)}
                             disabled={finishingId === sale.id}
                             className="bg-primary text-primary-foreground hover:bg-primary/90 h-8 text-xs px-3"
                           >
                             {finishingId === sale.id ? "…" : "Finish Sale"}
                           </Button>
-                        </>
-                      )}
-                      {sale.status === SaleStatus.completed && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          data-ocid={`view-invoice-${sale.id}`}
-                          onClick={() => {
-                            const inv = invoices.find(
-                              (i) => i.saleId === sale.id,
-                            );
-                            if (inv) {
-                              navigate({
-                                to: "/invoices/$id",
-                                params: { id: inv.id.toString() },
-                              });
-                            } else {
-                              navigate({ to: "/invoices" });
-                            }
-                          }}
-                          className="h-8 text-xs px-3 gap-1 border-primary/40 text-primary hover:bg-primary/10"
-                        >
-                          <FileText size={12} />
-                          Invoice
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
+                        )}
+                        {sale.status === SaleStatus.completed && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            data-ocid={`view-invoice-${sale.id}`}
+                            onClick={() => {
+                              const inv = invoices.find(
+                                (i) => i.saleId === sale.id,
+                              );
+                              if (inv) {
+                                navigate({
+                                  to: "/invoices/$id",
+                                  params: { id: inv.id.toString() },
+                                });
+                              } else {
+                                navigate({ to: "/invoices" });
+                              }
+                            }}
+                            className="h-8 text-xs px-3 gap-1 border-primary/40 text-primary hover:bg-primary/10"
+                          >
+                            <FileText size={12} />
+                            Invoice
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
           </TableBody>
         </Table>
       </div>
+
+      {/* Finish Sale — Payment Mode Modal */}
+      <Dialog
+        open={!!finishSaleTarget}
+        onOpenChange={(open) => {
+          if (!open) setFinishSaleTarget(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display text-foreground">
+              Confirm Payment Mode
+            </DialogTitle>
+            <DialogDescription>
+              Select the payment method received from{" "}
+              <span className="font-medium text-foreground">
+                {finishSaleTarget?.customerName}
+              </span>{" "}
+              before generating the invoice.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="py-3 space-y-2">
+            <Label htmlFor="finish-payment-mode" className="font-medium">
+              Payment Mode <span className="text-destructive">*</span>
+            </Label>
+            <Select
+              value={finishPaymentMode}
+              onValueChange={(v) => setFinishPaymentMode(v as PaymentModeValue)}
+            >
+              <SelectTrigger
+                id="finish-payment-mode"
+                data-ocid="finish-payment-mode-select"
+                className="w-full"
+              >
+                <SelectValue placeholder="Select payment mode" />
+              </SelectTrigger>
+              <SelectContent>
+                {PAYMENT_MODE_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setFinishSaleTarget(null)}
+              data-ocid="finish-modal-cancel"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmFinish}
+              data-ocid="finish-modal-confirm"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Finish &amp; Generate Invoice
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

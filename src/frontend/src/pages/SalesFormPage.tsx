@@ -12,6 +12,13 @@ import {
 } from "../components/ui/card";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { useCreateSale } from "../hooks/useSales";
 
 interface SaleFormValues {
@@ -20,6 +27,7 @@ interface SaleFormValues {
   roomDescription: string;
   price: string;
   quantity: string;
+  paymentMode: string;
 }
 
 const EMPTY_FORM: SaleFormValues = {
@@ -28,11 +36,22 @@ const EMPTY_FORM: SaleFormValues = {
   roomDescription: "",
   price: "",
   quantity: "1",
+  paymentMode: "cash",
 };
+
+export const PAYMENT_MODE_OPTIONS = [
+  { value: "cash", label: "Cash" },
+  { value: "gpay", label: "GPay" },
+  { value: "upi", label: "UPI" },
+  { value: "card", label: "Card" },
+  { value: "netbanking", label: "Net Banking" },
+  { value: "other", label: "Other" },
+] as const;
+
+export type PaymentModeValue = (typeof PAYMENT_MODE_OPTIONS)[number]["value"];
 
 export default function SalesFormPage() {
   const navigate = useNavigate();
-  // editId param exists in URL when editing (future use — form pre-fill)
   const search = useSearch({ strict: false }) as { editId?: string };
   const isEdit = !!search?.editId;
 
@@ -42,7 +61,6 @@ export default function SalesFormPage() {
   >({});
   const createSale = useCreateSale();
 
-  // Reset when navigating away and back
   useEffect(() => {
     setForm(EMPTY_FORM);
     setTouched({});
@@ -83,24 +101,31 @@ export default function SalesFormPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    // Mark all fields touched
     setTouched({
       customerName: true,
       phoneNumber: true,
       roomDescription: true,
       price: true,
       quantity: true,
+      paymentMode: true,
     });
     if (!isValid) return;
 
     try {
-      await createSale.mutateAsync({
+      const sale = await createSale.mutateAsync({
         customerName: form.customerName.trim(),
         phoneNumber: form.phoneNumber.trim(),
         roomDescription: form.roomDescription.trim(),
         price: Number.parseFloat(form.price),
         quantity: BigInt(Number.parseInt(form.quantity, 10)),
       });
+      // Persist selected payment mode for use at invoice generation time
+      if (sale?.id != null) {
+        localStorage.setItem(
+          `paymentMode_${sale.id.toString()}`,
+          form.paymentMode,
+        );
+      }
       toast.success("Sale created successfully!");
       navigate({ to: "/sales" });
     } catch (err) {
@@ -112,7 +137,6 @@ export default function SalesFormPage() {
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      {/* Back nav */}
       <Button
         variant="ghost"
         className="gap-2 text-muted-foreground hover:text-foreground -ml-2"
@@ -258,6 +282,35 @@ export default function SalesFormPage() {
                   <p className="text-xs text-destructive">{errors.quantity}</p>
                 )}
               </div>
+            </div>
+
+            {/* Payment Mode */}
+            <div className="space-y-1.5">
+              <Label
+                htmlFor="paymentMode"
+                className="text-foreground font-medium"
+              >
+                Payment Mode <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                value={form.paymentMode}
+                onValueChange={(v) => handleChange("paymentMode", v)}
+              >
+                <SelectTrigger
+                  id="paymentMode"
+                  data-ocid="select-payment-mode"
+                  className="w-full"
+                >
+                  <SelectValue placeholder="Select payment mode" />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAYMENT_MODE_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Auto-calculated total */}

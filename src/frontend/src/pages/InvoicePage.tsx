@@ -28,17 +28,32 @@ function formatCurrency(amount: number) {
   return `₹${amount.toFixed(2)}`;
 }
 
-function PaymentBadge({ method }: { method: PaymentMethod | string }) {
-  const isGpay = method === "gpay";
+const PAYMENT_LABELS: Record<string, string> = {
+  cash: "Cash",
+  gpay: "GPay",
+  upi: "UPI",
+  card: "Card",
+  netbanking: "Net Banking",
+  other: "Other",
+};
+
+function getPaymentLabel(method: string): string {
   return (
-    <Badge
-      className={`text-xs font-semibold uppercase px-3 py-1 ${
-        isGpay
-          ? "bg-blue-100 text-blue-700 border border-blue-200"
-          : "bg-green-100 text-green-700 border border-green-200"
-      }`}
-    >
-      {isGpay ? "GPay" : "Cash"}
+    PAYMENT_LABELS[method] ?? method.charAt(0).toUpperCase() + method.slice(1)
+  );
+}
+
+function PaymentBadge({ method }: { method: PaymentMethod | string }) {
+  const isGpay = method === "gpay" || method === "upi";
+  const isCard = method === "card" || method === "netbanking";
+  const className = isGpay
+    ? "bg-blue-100 text-blue-700 border border-blue-200"
+    : isCard
+      ? "bg-purple-100 text-purple-700 border border-purple-200"
+      : "bg-green-100 text-green-700 border border-green-200";
+  return (
+    <Badge className={`text-xs font-semibold uppercase px-3 py-1 ${className}`}>
+      {getPaymentLabel(method)}
     </Badge>
   );
 }
@@ -64,7 +79,7 @@ function InvoiceDocument({ invoice }: { invoice: Invoice }) {
             Where comfort meets convenience
           </p>
           <p className="text-red-200 text-xs mt-2">Ernakulam, SRM Road</p>
-          <p className="text-red-200 text-xs">📞 9605660217</p>
+          <p className="text-red-200 text-xs">📞 79070 12515</p>
         </div>
         <div className="text-right">
           <p
