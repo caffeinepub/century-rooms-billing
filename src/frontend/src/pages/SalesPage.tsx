@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Edit2, FileText, PlusCircle, Search } from "lucide-react";
+import { Download, Edit2, FileText, PlusCircle, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "../components/ui/badge";
@@ -22,6 +22,7 @@ import {
 } from "../hooks/useSales";
 import { PaymentMethod, SaleStatus } from "../types";
 import type { Sale } from "../types";
+import { exportCustomersToCSV } from "../utils/csvExport";
 
 function formatCurrency(amount: number) {
   return `₹${amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}`;
@@ -112,6 +113,11 @@ export default function SalesPage() {
     }
   }
 
+  function handleDownloadCSV() {
+    exportCustomersToCSV(sales ?? [], invoices);
+    toast.success("Customer data exported to CSV.");
+  }
+
   return (
     <div className="space-y-6">
       {/* Page header */}
@@ -134,19 +140,30 @@ export default function SalesPage() {
         </Button>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-sm">
-        <Search
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          data-ocid="sales-search"
-          placeholder="Search by customer or phone…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-9"
-        />
+      {/* Search + CSV download */}
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div className="relative max-w-sm w-full sm:w-auto sm:flex-1">
+          <Search
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            data-ocid="sales-search"
+            placeholder="Search by customer or phone…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+        <Button
+          data-ocid="download-customers-csv-sales"
+          onClick={handleDownloadCSV}
+          disabled={isLoading || (sales ?? []).length === 0}
+          className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 shrink-0"
+        >
+          <Download size={15} />
+          Download CSV
+        </Button>
       </div>
 
       {/* Table */}

@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Eye, FileText, Search } from "lucide-react";
+import { Download, Eye, FileText, Search } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -14,7 +15,9 @@ import {
   TableRow,
 } from "../components/ui/table";
 import { useListInvoices, useSearchInvoices } from "../hooks/useInvoices";
+import { useListSales } from "../hooks/useSales";
 import type { Invoice, PaymentMethod } from "../types";
+import { exportCustomersToCSV } from "../utils/csvExport";
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr);
@@ -66,7 +69,7 @@ function EmptyState() {
     >
       <div
         className="w-16 h-16 rounded-full flex items-center justify-center"
-        style={{ backgroundColor: "#800000" + "18" }}
+        style={{ backgroundColor: "#80000018" }}
       >
         <FileText size={28} style={{ color: "#800000" }} />
       </div>
@@ -144,6 +147,7 @@ export default function InvoiceHistoryPage() {
   const { data: searchResults, isLoading: isSearching } = useSearchInvoices(
     searchTerm.trim(),
   );
+  const { data: sales = [] } = useListSales();
 
   const isSearchMode = searchTerm.trim().length > 0;
   const invoices: Invoice[] = isSearchMode
@@ -153,6 +157,11 @@ export default function InvoiceHistoryPage() {
 
   function handleView(id: bigint) {
     navigate({ to: "/invoices/$id", params: { id: id.toString() } });
+  }
+
+  function handleDownloadCSV() {
+    exportCustomersToCSV(sales, allInvoices ?? []);
+    toast.success("Customer data exported to CSV.");
   }
 
   return (
@@ -170,19 +179,33 @@ export default function InvoiceHistoryPage() {
         </div>
       </div>
 
-      {/* Search */}
-      <div className="relative max-w-sm" data-ocid="invoice-search">
-        <Search
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          placeholder="Search by customer, phone, invoice no…"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-9 bg-card border-input"
-          data-ocid="invoice-search-input"
-        />
+      {/* Search + CSV download */}
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div
+          className="relative w-full sm:max-w-sm sm:flex-1"
+          data-ocid="invoice-search"
+        >
+          <Search
+            size={16}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            placeholder="Search by customer, phone, invoice no…"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-9 bg-card border-input"
+            data-ocid="invoice-search-input"
+          />
+        </div>
+        <Button
+          data-ocid="download-customers-csv-invoices"
+          onClick={handleDownloadCSV}
+          disabled={isLoadingAll || (allInvoices ?? []).length === 0}
+          className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 shrink-0"
+        >
+          <Download size={15} />
+          Download CSV
+        </Button>
       </div>
 
       {/* Table */}
