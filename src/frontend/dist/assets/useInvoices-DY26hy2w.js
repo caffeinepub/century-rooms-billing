@@ -1,4 +1,4 @@
-import { o as useActor, u as useAuth, p as useQuery, s as createActor } from "./index-BglT2PZD.js";
+import { o as useActor, u as useAuth, p as useQuery, s as createActor } from "./index-DjqeBIie.js";
 function useListInvoices() {
   const { actor, isFetching } = useActor(createActor);
   const { user } = useAuth();

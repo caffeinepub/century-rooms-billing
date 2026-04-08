@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/LoginPage-BNSTk-Tl.js","assets/input-vkoKQoY4.js","assets/label-DDyBsDf2.js","assets/eye-DunstF3-.js","assets/loader-circle-Df9Zbtsx.js","assets/DashboardPage-DtsV_sV0.js","assets/card-L-degcBQ.js","assets/useDashboard-BPDUwN5_.js","assets/indian-rupee-DhGQtBtz.js","assets/SalesPage-BZCd4D7C.js","assets/index-CbcPLfo7.js","assets/table-LzF2Mwz6.js","assets/useInvoices-BfjUisLe.js","assets/useSales-CXSu8Ymn.js","assets/useMutation-BIrIVCpd.js","assets/search-BSPcm_dj.js","assets/SalesFormPage-jx8rT9IX.js","assets/arrow-left-D0GOerPv.js","assets/PurchasesPage-MRkP5DL-.js","assets/alert-dialog-D2RqbYxk.js","assets/index-EaHI8FaH.js","assets/proxy-DwtyXYeC.js","assets/PurchasesFormPage-CduUxCj-.js","assets/ExpensesPage-BGYIx6S8.js","assets/useExpenses-CVhMnDWv.js","assets/ExpensesFormPage-CZQFNpJc.js","assets/InvoiceHistoryPage-Bam6FsxP.js","assets/InvoicePage-BCheHmLV.js","assets/ProfitLossPage-B1VkEFnB.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/LoginPage-D_wZaUB-.js","assets/input-C1VvPzAS.js","assets/label-BCm65jz7.js","assets/eye-xQbW8kcC.js","assets/loader-circle-5dIVQH1R.js","assets/DashboardPage-BeNnqGg-.js","assets/card-C3yKw1Ev.js","assets/useDashboard-U4s8VnGC.js","assets/indian-rupee-BxyJDVqF.js","assets/SalesPage-yGg3oUad.js","assets/index-BqWaMMxy.js","assets/table-Cn5LE7Bg.js","assets/useInvoices-DY26hy2w.js","assets/useSales-CKg8gb21.js","assets/useMutation-CRJeKfpe.js","assets/search-Bruu73yI.js","assets/SalesFormPage-Cs6pqqvt.js","assets/arrow-left-BYWrDgKH.js","assets/PurchasesPage-CEUe7xbV.js","assets/alert-dialog-Dr7zMcns.js","assets/index-DYLUmNX5.js","assets/proxy-C7fQ9DN3.js","assets/PurchasesFormPage-B-oKdxM3.js","assets/ExpensesPage-D5Jl9BAZ.js","assets/useExpenses-CT9G-dtf.js","assets/ExpensesFormPage-CAHuDcI3.js","assets/InvoiceHistoryPage-_eZefgsO.js","assets/InvoicePage-CxyEkC0V.js","assets/ProfitLossPage-DAGCE3Rb.js"])))=>i.map(i=>d[i]);
 var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -33782,6 +33782,24 @@ function createActor(canisterId, _uploadFile, _downloadFile, options = {}) {
 }
 const AuthContext = reactExports.createContext(null);
 const STORAGE_KEY = "century_rooms_auth";
+const LOCAL_CREDENTIALS = {
+  ahsan123: { password: "ahsan123", role: Role.admin },
+  staff1: { password: "staff12", role: Role.employee }
+};
+function localLogin(username, password) {
+  const cred = LOCAL_CREDENTIALS[username];
+  if (!cred || cred.password !== password) {
+    throw new Error("Invalid username or password.");
+  }
+  return {
+    token: `${username}_${Date.now()}`,
+    role: cred.role,
+    username
+  };
+}
+function isLocalToken(token) {
+  return Object.keys(LOCAL_CREDENTIALS).some((u) => token.startsWith(`${u}_`));
+}
 function loadStoredUser() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -33805,6 +33823,7 @@ function useAuthProvider() {
   const storedToken = user == null ? void 0 : user.token;
   reactExports.useEffect(() => {
     if (!storedToken || !actor) return;
+    if (isLocalToken(storedToken)) return;
     actor.verifySession(storedToken).then((session) => {
       if (!session) {
         setUser(null);
@@ -33815,18 +33834,25 @@ function useAuthProvider() {
   }, [actor, storedToken]);
   const login = reactExports.useCallback(
     async (username, password) => {
-      if (!actor) throw new Error("Backend not ready");
       setIsLoading(true);
       try {
-        const result = await actor.login(username, password);
-        if (result.__kind__ === "err") {
-          throw new Error(result.err);
+        if (actor) {
+          try {
+            const result = await actor.login(username, password);
+            if (result.__kind__ === "ok") {
+              const newUser2 = {
+                token: result.ok.token,
+                role: result.ok.role,
+                username
+              };
+              setUser(newUser2);
+              saveUser(newUser2);
+              return;
+            }
+          } catch {
+          }
         }
-        const newUser = {
-          token: result.ok.token,
-          role: result.ok.role,
-          username
-        };
+        const newUser = localLogin(username, password);
         setUser(newUser);
         saveUser(newUser);
       } finally {
@@ -33836,7 +33862,7 @@ function useAuthProvider() {
     [actor]
   );
   const logout = reactExports.useCallback(async () => {
-    if (actor && user) {
+    if (actor && user && !isLocalToken(user.token)) {
       try {
         await actor.logout(user.token);
       } catch {
@@ -36824,17 +36850,17 @@ function Skeleton({ className, ...props }) {
     }
   );
 }
-const LoginPage = reactExports.lazy(() => __vitePreload(() => import("./LoginPage-BNSTk-Tl.js"), true ? __vite__mapDeps([0,1,2,3,4]) : void 0));
-const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./DashboardPage-DtsV_sV0.js"), true ? __vite__mapDeps([5,6,1,2,7,8]) : void 0));
-const SalesPage = reactExports.lazy(() => __vitePreload(() => import("./SalesPage-BZCd4D7C.js"), true ? __vite__mapDeps([9,10,1,11,12,13,14,15]) : void 0));
-const NewSalePage = reactExports.lazy(() => __vitePreload(() => import("./SalesFormPage-jx8rT9IX.js"), true ? __vite__mapDeps([16,10,6,1,2,13,14,17]) : void 0));
-const PurchasesPage = reactExports.lazy(() => __vitePreload(() => import("./PurchasesPage-MRkP5DL-.js"), true ? __vite__mapDeps([18,19,20,1,21,14,10,15]) : void 0));
-const NewPurchasePage = reactExports.lazy(() => __vitePreload(() => import("./PurchasesFormPage-CduUxCj-.js"), true ? __vite__mapDeps([22,6,1,2,21,14,10,17]) : void 0));
-const ExpensesPage = reactExports.lazy(() => __vitePreload(() => import("./ExpensesPage-BGYIx6S8.js"), true ? __vite__mapDeps([23,19,20,1,24,14,15]) : void 0));
-const NewExpensePage = reactExports.lazy(() => __vitePreload(() => import("./ExpensesFormPage-CZQFNpJc.js"), true ? __vite__mapDeps([25,1,2,24,20,14,10,17,8]) : void 0));
-const InvoicesPage = reactExports.lazy(() => __vitePreload(() => import("./InvoiceHistoryPage-Bam6FsxP.js"), true ? __vite__mapDeps([26,1,11,12,15,3]) : void 0));
-const InvoiceDetailPage = reactExports.lazy(() => __vitePreload(() => import("./InvoicePage-BCheHmLV.js").then((n) => n.I), true ? __vite__mapDeps([27,12,17,4]) : void 0));
-const ProfitLossPage = reactExports.lazy(() => __vitePreload(() => import("./ProfitLossPage-B1VkEFnB.js"), true ? __vite__mapDeps([28,6,1,2,7]) : void 0));
+const LoginPage = reactExports.lazy(() => __vitePreload(() => import("./LoginPage-D_wZaUB-.js"), true ? __vite__mapDeps([0,1,2,3,4]) : void 0));
+const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./DashboardPage-BeNnqGg-.js"), true ? __vite__mapDeps([5,6,1,2,7,8]) : void 0));
+const SalesPage = reactExports.lazy(() => __vitePreload(() => import("./SalesPage-yGg3oUad.js"), true ? __vite__mapDeps([9,10,1,11,12,13,14,15]) : void 0));
+const NewSalePage = reactExports.lazy(() => __vitePreload(() => import("./SalesFormPage-Cs6pqqvt.js"), true ? __vite__mapDeps([16,10,6,1,2,13,14,17]) : void 0));
+const PurchasesPage = reactExports.lazy(() => __vitePreload(() => import("./PurchasesPage-CEUe7xbV.js"), true ? __vite__mapDeps([18,19,20,1,21,14,10,15]) : void 0));
+const NewPurchasePage = reactExports.lazy(() => __vitePreload(() => import("./PurchasesFormPage-B-oKdxM3.js"), true ? __vite__mapDeps([22,6,1,2,21,14,10,17]) : void 0));
+const ExpensesPage = reactExports.lazy(() => __vitePreload(() => import("./ExpensesPage-D5Jl9BAZ.js"), true ? __vite__mapDeps([23,19,20,1,24,14,15]) : void 0));
+const NewExpensePage = reactExports.lazy(() => __vitePreload(() => import("./ExpensesFormPage-CAHuDcI3.js"), true ? __vite__mapDeps([25,1,2,24,20,14,10,17,8]) : void 0));
+const InvoicesPage = reactExports.lazy(() => __vitePreload(() => import("./InvoiceHistoryPage-_eZefgsO.js"), true ? __vite__mapDeps([26,1,11,12,15,3]) : void 0));
+const InvoiceDetailPage = reactExports.lazy(() => __vitePreload(() => import("./InvoicePage-CxyEkC0V.js").then((n) => n.I), true ? __vite__mapDeps([27,12,17,4]) : void 0));
+const ProfitLossPage = reactExports.lazy(() => __vitePreload(() => import("./ProfitLossPage-DAGCE3Rb.js"), true ? __vite__mapDeps([28,6,1,2,7]) : void 0));
 const PageLoader = () => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 p-6", children: [
   /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-8 w-48" }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-32 w-full" }),
