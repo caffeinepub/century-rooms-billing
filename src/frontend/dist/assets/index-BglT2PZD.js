@@ -1,3 +1,4 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/LoginPage-BNSTk-Tl.js","assets/input-vkoKQoY4.js","assets/label-DDyBsDf2.js","assets/eye-DunstF3-.js","assets/loader-circle-Df9Zbtsx.js","assets/DashboardPage-DtsV_sV0.js","assets/card-L-degcBQ.js","assets/useDashboard-BPDUwN5_.js","assets/indian-rupee-DhGQtBtz.js","assets/SalesPage-BZCd4D7C.js","assets/index-CbcPLfo7.js","assets/table-LzF2Mwz6.js","assets/useInvoices-BfjUisLe.js","assets/useSales-CXSu8Ymn.js","assets/useMutation-BIrIVCpd.js","assets/search-BSPcm_dj.js","assets/SalesFormPage-jx8rT9IX.js","assets/arrow-left-D0GOerPv.js","assets/PurchasesPage-MRkP5DL-.js","assets/alert-dialog-D2RqbYxk.js","assets/index-EaHI8FaH.js","assets/proxy-DwtyXYeC.js","assets/PurchasesFormPage-CduUxCj-.js","assets/ExpensesPage-BGYIx6S8.js","assets/useExpenses-CVhMnDWv.js","assets/ExpensesFormPage-CZQFNpJc.js","assets/InvoiceHistoryPage-Bam6FsxP.js","assets/InvoicePage-BCheHmLV.js","assets/ProfitLossPage-B1VkEFnB.js"])))=>i.map(i=>d[i]);
 var __defProp = Object.defineProperty;
 var __typeError = (msg) => {
   throw TypeError(msg);
@@ -74,6 +75,7 @@ function _mergeNamespaces(n, m2) {
     fetch(link.href, fetchOpts);
   }
 })();
+var commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
 function getDefaultExportFromCjs(x2) {
   return x2 && x2.__esModule && Object.prototype.hasOwnProperty.call(x2, "default") ? x2["default"] : x2;
 }
@@ -14112,10 +14114,10 @@ react_production.version = "19.1.5";
   react.exports = react_production;
 }
 var reactExports = react.exports;
-const React__default = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
+const React2 = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
 const React$4 = /* @__PURE__ */ _mergeNamespaces({
   __proto__: null,
-  default: React__default
+  default: React2
 }, [reactExports]);
 var QueryClientContext = reactExports.createContext(
   void 0
@@ -16201,6 +16203,7 @@ function checkDCE$1() {
   reactDom.exports = reactDom_production;
 }
 var reactDomExports = reactDom.exports;
+const ReactDOM$2 = /* @__PURE__ */ getDefaultExportFromCjs(reactDomExports);
 /**
  * @license React
  * react-dom-client.production.js
@@ -31256,10 +31259,10 @@ function ErrorComponent({ error }) {
   ] });
 }
 function ClientOnly({ children, fallback = null }) {
-  return useHydrated() ? /* @__PURE__ */ jsxRuntimeExports.jsx(React__default.Fragment, { children }) : /* @__PURE__ */ jsxRuntimeExports.jsx(React__default.Fragment, { children: fallback });
+  return useHydrated() ? /* @__PURE__ */ jsxRuntimeExports.jsx(React2.Fragment, { children }) : /* @__PURE__ */ jsxRuntimeExports.jsx(React2.Fragment, { children: fallback });
 }
 function useHydrated() {
-  return React__default.useSyncExternalStore(
+  return React2.useSyncExternalStore(
     subscribe,
     () => true,
     () => false
@@ -31955,7 +31958,7 @@ class Route extends BaseRoute {
     this.useNavigate = () => {
       return useNavigate({ from: this.fullPath });
     };
-    this.Link = React__default.forwardRef(
+    this.Link = React2.forwardRef(
       (props, ref) => {
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { ref, from: this.fullPath, ...props });
       }
@@ -32009,7 +32012,7 @@ class RootRoute extends BaseRootRoute {
     this.useNavigate = () => {
       return useNavigate({ from: this.fullPath });
     };
-    this.Link = React__default.forwardRef(
+    this.Link = React2.forwardRef(
       (props, ref) => {
         return /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { ref, from: this.fullPath, ...props });
       }
@@ -32814,7 +32817,7 @@ function useIsMobile(breakpoint = 768) {
   }, [breakpoint]);
   return isMobile;
 }
-const ExpenseCategory = Variant({
+const ExpenseCategory$1 = Variant({
   "other": Null,
   "food": Null,
   "utilities": Null,
@@ -32824,7 +32827,7 @@ const ExpenseCategory = Variant({
 const CreateExpenseRequest = Record({
   "date": Text,
   "notes": Text,
-  "category": ExpenseCategory,
+  "category": ExpenseCategory$1,
   "amount": Float64
 });
 const ExpenseId = Nat;
@@ -32834,7 +32837,7 @@ const Expense = Record({
   "date": Text,
   "createdAt": Timestamp,
   "notes": Text,
-  "category": ExpenseCategory,
+  "category": ExpenseCategory$1,
   "amount": Float64
 });
 const CreatePurchaseRequest = Record({
@@ -32860,7 +32863,7 @@ const CreateSaleRequest = Record({
   "price": Float64
 });
 const SaleId = Nat;
-const SaleStatus = Variant({
+const SaleStatus$1 = Variant({
   "pending": Null,
   "completed": Null
 });
@@ -32873,12 +32876,12 @@ const SaleItem = Record({
 const Sale = Record({
   "id": SaleId,
   "customerName": Text,
-  "status": SaleStatus,
+  "status": SaleStatus$1,
   "createdAt": Timestamp,
   "items": Vec(SaleItem),
   "phoneNumber": Text
 });
-const PaymentMethod = Variant({
+const PaymentMethod$1 = Variant({
   "cash": Null,
   "gpay": Null
 });
@@ -32887,7 +32890,7 @@ const Invoice = Record({
   "id": InvoiceId,
   "customerName": Text,
   "status": Text,
-  "paymentMethod": PaymentMethod,
+  "paymentMethod": PaymentMethod$1,
   "saleId": SaleId,
   "taxPercent": Float64,
   "date": Text,
@@ -32955,7 +32958,7 @@ Service({
   ),
   "finishSale": Func([Text, SaleId], [Opt(Sale)], []),
   "generateInvoice": Func(
-    [Text, SaleId, Float64, PaymentMethod],
+    [Text, SaleId, Float64, PaymentMethod$1],
     [Opt(Invoice)],
     []
   ),
@@ -33188,11 +33191,29 @@ function candid_none() {
 function record_opt_to_undefined(arg) {
   return arg == null ? void 0 : arg;
 }
+var ExpenseCategory = /* @__PURE__ */ ((ExpenseCategory2) => {
+  ExpenseCategory2["other"] = "other";
+  ExpenseCategory2["food"] = "food";
+  ExpenseCategory2["utilities"] = "utilities";
+  ExpenseCategory2["maintenance"] = "maintenance";
+  ExpenseCategory2["salaries"] = "salaries";
+  return ExpenseCategory2;
+})(ExpenseCategory || {});
+var PaymentMethod = /* @__PURE__ */ ((PaymentMethod2) => {
+  PaymentMethod2["cash"] = "cash";
+  PaymentMethod2["gpay"] = "gpay";
+  return PaymentMethod2;
+})(PaymentMethod || {});
 var Role = /* @__PURE__ */ ((Role2) => {
   Role2["admin"] = "admin";
   Role2["employee"] = "employee";
   return Role2;
 })(Role || {});
+var SaleStatus = /* @__PURE__ */ ((SaleStatus2) => {
+  SaleStatus2["pending"] = "pending";
+  SaleStatus2["completed"] = "completed";
+  return SaleStatus2;
+})(SaleStatus || {});
 class Backend {
   constructor(actor, _uploadFile, _downloadFile, processError2) {
     this.actor = actor;
@@ -33865,6 +33886,9 @@ function composeRefs(...refs) {
       };
     }
   };
+}
+function useComposedRefs(...refs) {
+  return reactExports.useCallback(composeRefs(...refs), refs);
 }
 var REACT_LAZY_TYPE = Symbol.for("react.lazy");
 var use = React$4[" use ".trim().toString()];
@@ -36800,27 +36824,17 @@ function Skeleton({ className, ...props }) {
     }
   );
 }
-function lazyPage(path, title) {
-  return reactExports.lazy(
-    () => import(path).catch(() => ({
-      default: () => /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-center justify-center min-h-64", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-2xl font-display font-bold text-foreground mb-2", children: title }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground", children: "This page is coming soon." })
-      ] }) })
-    }))
-  );
-}
-const LoginPage = reactExports.lazy(() => __vitePreload(() => import("./LoginPage-Z8Aab7uV.js"), true ? [] : void 0));
-const DashboardPage = lazyPage("./pages/DashboardPage", "Dashboard");
-const SalesPage = lazyPage("./pages/SalesPage", "Sales");
-const NewSalePage = lazyPage("./pages/SalesFormPage", "New Sale");
-const PurchasesPage = lazyPage("./pages/PurchasesPage", "Purchases");
-const NewPurchasePage = lazyPage("./pages/PurchasesFormPage", "New Purchase");
-const ExpensesPage = lazyPage("./pages/ExpensesPage", "Expenses");
-const NewExpensePage = lazyPage("./pages/ExpensesFormPage", "New Expense");
-const InvoicesPage = lazyPage("./pages/InvoiceHistoryPage", "Invoice History");
-const InvoiceDetailPage = lazyPage("./pages/InvoicePage", "Invoice");
-const ProfitLossPage = lazyPage("./pages/ProfitLossPage", "Profit & Loss");
+const LoginPage = reactExports.lazy(() => __vitePreload(() => import("./LoginPage-BNSTk-Tl.js"), true ? __vite__mapDeps([0,1,2,3,4]) : void 0));
+const DashboardPage = reactExports.lazy(() => __vitePreload(() => import("./DashboardPage-DtsV_sV0.js"), true ? __vite__mapDeps([5,6,1,2,7,8]) : void 0));
+const SalesPage = reactExports.lazy(() => __vitePreload(() => import("./SalesPage-BZCd4D7C.js"), true ? __vite__mapDeps([9,10,1,11,12,13,14,15]) : void 0));
+const NewSalePage = reactExports.lazy(() => __vitePreload(() => import("./SalesFormPage-jx8rT9IX.js"), true ? __vite__mapDeps([16,10,6,1,2,13,14,17]) : void 0));
+const PurchasesPage = reactExports.lazy(() => __vitePreload(() => import("./PurchasesPage-MRkP5DL-.js"), true ? __vite__mapDeps([18,19,20,1,21,14,10,15]) : void 0));
+const NewPurchasePage = reactExports.lazy(() => __vitePreload(() => import("./PurchasesFormPage-CduUxCj-.js"), true ? __vite__mapDeps([22,6,1,2,21,14,10,17]) : void 0));
+const ExpensesPage = reactExports.lazy(() => __vitePreload(() => import("./ExpensesPage-BGYIx6S8.js"), true ? __vite__mapDeps([23,19,20,1,24,14,15]) : void 0));
+const NewExpensePage = reactExports.lazy(() => __vitePreload(() => import("./ExpensesFormPage-CZQFNpJc.js"), true ? __vite__mapDeps([25,1,2,24,20,14,10,17,8]) : void 0));
+const InvoicesPage = reactExports.lazy(() => __vitePreload(() => import("./InvoiceHistoryPage-Bam6FsxP.js"), true ? __vite__mapDeps([26,1,11,12,15,3]) : void 0));
+const InvoiceDetailPage = reactExports.lazy(() => __vitePreload(() => import("./InvoicePage-BCheHmLV.js").then((n) => n.I), true ? __vite__mapDeps([27,12,17,4]) : void 0));
+const ProfitLossPage = reactExports.lazy(() => __vitePreload(() => import("./ProfitLossPage-B1VkEFnB.js"), true ? __vite__mapDeps([28,6,1,2,7]) : void 0));
 const PageLoader = () => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4 p-6", children: [
   /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-8 w-48" }),
   /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-32 w-full" }),
@@ -36962,14 +36976,49 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   /* @__PURE__ */ jsxRuntimeExports.jsx(QueryClientProvider, { client: queryClient, children: /* @__PURE__ */ jsxRuntimeExports.jsx(InternetIdentityProvider, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(App, {}) }) })
 );
 export {
+  composeRefs as A,
   Building2 as B,
-  Primitive as P,
+  Subscribable as C,
+  shallowEqualObjects as D,
+  ExpenseCategory as E,
+  FileText as F,
+  hashKey as G,
+  getDefaultState as H,
+  notifyManager as I,
+  noop$6 as J,
+  shouldThrowError as K,
+  useParams as L,
+  Primitive as M,
+  PaymentMethod as P,
   Role as R,
-  cn as a,
-  useNavigate as b,
+  ShoppingCart as S,
+  TrendingUp as T,
+  X,
+  __vitePreload as _,
+  useNavigate as a,
+  Button as b,
   createLucideIcon as c,
-  Button as d,
+  commonjsGlobal as d,
+  clsx as e,
+  React2 as f,
+  getDefaultExportFromCjs as g,
+  Receipt as h,
+  invariant as i,
   jsxRuntimeExports as j,
+  Skeleton as k,
+  SaleStatus as l,
+  Badge as m,
+  useSearch as n,
+  useActor as o,
+  useQuery as p,
+  useQueryClient as q,
   reactExports as r,
-  useAuth as u
+  createActor as s,
+  useComposedRefs as t,
+  useAuth as u,
+  cn as v,
+  buttonVariants as w,
+  ReactDOM$2 as x,
+  reactDomExports as y,
+  React$4 as z
 };

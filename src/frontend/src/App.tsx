@@ -14,35 +14,17 @@ import { AuthContext } from "./context/AuthContext";
 import { useAuth, useAuthProvider } from "./hooks/useAuth";
 import { Role } from "./types";
 
-// Lazy page imports with fallback
-function lazyPage(path: string, title: string) {
-  return lazy(() =>
-    import(path).catch(() => ({
-      default: () => (
-        <div className="flex items-center justify-center min-h-64">
-          <div className="text-center">
-            <h2 className="text-2xl font-display font-bold text-foreground mb-2">
-              {title}
-            </h2>
-            <p className="text-muted-foreground">This page is coming soon.</p>
-          </div>
-        </div>
-      ),
-    })),
-  );
-}
-
 const LoginPage = lazy(() => import("./pages/LoginPage"));
-const DashboardPage = lazyPage("./pages/DashboardPage", "Dashboard");
-const SalesPage = lazyPage("./pages/SalesPage", "Sales");
-const NewSalePage = lazyPage("./pages/SalesFormPage", "New Sale");
-const PurchasesPage = lazyPage("./pages/PurchasesPage", "Purchases");
-const NewPurchasePage = lazyPage("./pages/PurchasesFormPage", "New Purchase");
-const ExpensesPage = lazyPage("./pages/ExpensesPage", "Expenses");
-const NewExpensePage = lazyPage("./pages/ExpensesFormPage", "New Expense");
-const InvoicesPage = lazyPage("./pages/InvoiceHistoryPage", "Invoice History");
-const InvoiceDetailPage = lazyPage("./pages/InvoicePage", "Invoice");
-const ProfitLossPage = lazyPage("./pages/ProfitLossPage", "Profit & Loss");
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const SalesPage = lazy(() => import("./pages/SalesPage"));
+const NewSalePage = lazy(() => import("./pages/SalesFormPage"));
+const PurchasesPage = lazy(() => import("./pages/PurchasesPage"));
+const NewPurchasePage = lazy(() => import("./pages/PurchasesFormPage"));
+const ExpensesPage = lazy(() => import("./pages/ExpensesPage"));
+const NewExpensePage = lazy(() => import("./pages/ExpensesFormPage"));
+const InvoicesPage = lazy(() => import("./pages/InvoiceHistoryPage"));
+const InvoiceDetailPage = lazy(() => import("./pages/InvoicePage"));
+const ProfitLossPage = lazy(() => import("./pages/ProfitLossPage"));
 
 const PageLoader = () => (
   <div className="space-y-4 p-6">
