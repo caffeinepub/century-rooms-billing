@@ -1,0 +1,25 @@
+{
+  "overview": "A complete billing and accounting web app for Century Rooms hotel. Features role-based login (Admin/Employee), sales management with professional invoice generation, purchase tracking with image uploads, expense logging, profit & loss reports, and PDF/WhatsApp invoice sharing.",
+  "features": [
+    "Role-based login (Admin & Employee)",
+    "Dashboard with KPI cards and charts",
+    "Sales management with Finish Sale & invoice generation",
+    "Custom invoice with maroon header, PDF download, WhatsApp share",
+    "Purchase management with image upload",
+    "Expense tracking by category",
+    "Profit & Loss statement (admin only)",
+    "Invoice history with search",
+    "Mobile responsive sidebar navigation"
+  ],
+  "category": "productivity",
+  "tags": [
+    "billing",
+    "accounting",
+    "hotel",
+    "invoice",
+    "sales",
+    "purchases",
+    "expenses"
+  ],
+  "last_updated": "2026-04-08T12:06:41.372Z"
+}

@@ -1,0 +1,167 @@
+type Timestamp = int;
+type Session = 
+ record {
+   createdAt: Timestamp;
+   role: Role;
+   token: text;
+   username: text;
+ };
+type SaleStatus = 
+ variant {
+   completed;
+   pending;
+ };
+type SaleItem = 
+ record {
+   price: float64;
+   quantity: nat;
+   roomDescription: text;
+   total: float64;
+ };
+type SaleId = nat;
+type Sale = 
+ record {
+   createdAt: Timestamp;
+   customerName: text;
+   id: SaleId;
+   items: vec SaleItem;
+   phoneNumber: text;
+   status: SaleStatus;
+ };
+type Role = 
+ variant {
+   admin;
+   employee;
+ };
+type PurchaseId = nat;
+type Purchase = 
+ record {
+   amount: float64;
+   createdAt: Timestamp;
+   date: text;
+   id: PurchaseId;
+   imageUrl: opt text;
+   supplierName: text;
+ };
+type PaymentMethod = 
+ variant {
+   cash;
+   gpay;
+ };
+type MonthlyBreakdown = 
+ record {
+   expensesTotal: float64;
+   month: text;
+   profit: float64;
+   purchasesTotal: float64;
+   salesTotal: float64;
+ };
+type InvoiceId = nat;
+type Invoice = 
+ record {
+   createdAt: Timestamp;
+   customerName: text;
+   date: text;
+   finalTotal: float64;
+   id: InvoiceId;
+   invoiceNumber: text;
+   items: vec SaleItem;
+   paymentMethod: PaymentMethod;
+   phoneNumber: text;
+   saleId: SaleId;
+   status: text;
+   subtotal: float64;
+   taxAmount: float64;
+   taxPercent: float64;
+ };
+type ExpenseId = nat;
+type ExpenseCategory = 
+ variant {
+   food;
+   maintenance;
+   other;
+   salaries;
+   utilities;
+ };
+type Expense = 
+ record {
+   amount: float64;
+   category: ExpenseCategory;
+   createdAt: Timestamp;
+   date: text;
+   id: ExpenseId;
+   notes: text;
+ };
+type DateRangeFilter = 
+ record {
+   endDate: text;
+   startDate: text;
+ };
+type DashboardTotals = 
+ record {
+   netProfit: float64;
+   totalExpenses: float64;
+   totalPurchases: float64;
+   totalSales: float64;
+ };
+type CreateSaleRequest = 
+ record {
+   customerName: text;
+   phoneNumber: text;
+   price: float64;
+   quantity: nat;
+   roomDescription: text;
+ };
+type CreatePurchaseRequest = 
+ record {
+   amount: float64;
+   date: text;
+   imageUrl: opt text;
+   supplierName: text;
+ };
+type CreateExpenseRequest = 
+ record {
+   amount: float64;
+   category: ExpenseCategory;
+   date: text;
+   notes: text;
+ };
+type AuthResult = 
+ variant {
+   err: text;
+   ok: record {
+         role: Role;
+         token: text;
+       };
+ };
+service : {
+  createExpense: (token: text, req: CreateExpenseRequest) -> (Expense);
+  createPurchase: (token: text, req: CreatePurchaseRequest) -> (Purchase);
+  createSale: (token: text, req: CreateSaleRequest) -> (Sale);
+  deleteExpense: (token: text, id: ExpenseId) -> (bool);
+  deletePurchase: (token: text, id: PurchaseId) -> (bool);
+  deleteSale: (token: text, id: SaleId) -> (bool);
+  editExpense: (token: text, id: ExpenseId, req: CreateExpenseRequest) ->
+   (opt Expense);
+  editPurchase: (token: text, id: PurchaseId, req: CreatePurchaseRequest) ->
+   (opt Purchase);
+  editSale: (token: text, id: SaleId, req: CreateSaleRequest) -> (opt Sale);
+  finishSale: (token: text, id: SaleId) -> (opt Sale);
+  generateInvoice: (token: text, saleId: SaleId, taxPercent: float64,
+   paymentMethod: PaymentMethod) -> (opt Invoice);
+  getDashboard: (token: text, filter: opt DateRangeFilter) ->
+   (DashboardTotals) query;
+  getInvoice: (token: text, id: InvoiceId) -> (opt Invoice) query;
+  getMonthlyBreakdown: (token: text) -> (vec MonthlyBreakdown) query;
+  getSale: (token: text, id: SaleId) -> (opt Sale) query;
+  listExpenses: (token: text) -> (vec Expense) query;
+  listInvoices: (token: text) -> (vec Invoice) query;
+  listPurchases: (token: text) -> (vec Purchase) query;
+  listSales: (token: text) -> (vec Sale) query;
+  login: (username: text, password: text) -> (AuthResult);
+  logout: (token: text) -> (bool);
+  searchExpenses: (token: text, searchTerm: text) -> (vec Expense) query;
+  searchInvoices: (token: text, searchTerm: text) -> (vec Invoice) query;
+  searchPurchases: (token: text, searchTerm: text) -> (vec Purchase) query;
+  verifySession: (token: text) -> (opt Session);
+}

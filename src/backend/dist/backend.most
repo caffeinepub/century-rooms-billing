@@ -1,0 +1,104 @@
+// Version: 1.0.0
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type ExpenseCategory__830487605 =
+  {#food; #maintenance; #other; #salaries; #utilities};
+type ExpenseId__749238 = Nat;
+type Expense__255157979 =
+  {
+    amount : Float;
+    category : ExpenseCategory__830487605;
+    createdAt : Timestamp__301639476;
+    date : Text;
+    id : ExpenseId__749238;
+    notes : Text
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type InvoiceId__909937669 = Nat;
+type Invoice__785106573 =
+  {
+    createdAt : Timestamp__301639476;
+    customerName : Text;
+    date : Text;
+    finalTotal : Float;
+    id : InvoiceId__909937669;
+    invoiceNumber : Text;
+    items : [SaleItem__404363257];
+    paymentMethod : PaymentMethod__909505879;
+    phoneNumber : Text;
+    saleId : SaleId__807252808;
+    status : Text;
+    subtotal : Float;
+    taxAmount : Float;
+    taxPercent : Float
+  };
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type PaymentMethod__909505879 = {#cash; #gpay};
+type PurchaseId__401731519 = Nat;
+type Purchase__58899471 =
+  {
+    amount : Float;
+    createdAt : Timestamp__301639476;
+    date : Text;
+    id : PurchaseId__401731519;
+    imageUrl : ?Text;
+    supplierName : Text
+  };
+type Role__300349085 = {#admin; #employee};
+type SaleId__807252808 = Nat;
+type SaleItem__404363257 =
+  {price : Float; quantity : Nat; roomDescription : Text; total : Float};
+type SaleStatus__216276125 = {#completed; #pending};
+type Sale__289909216 =
+  {
+    createdAt : Timestamp__301639476;
+    customerName : Text;
+    id : SaleId__807252808;
+    items : [SaleItem__404363257];
+    phoneNumber : Text;
+    status : SaleStatus__216276125
+  };
+type Session__154349959 =
+  {
+    createdAt : Timestamp__301639476;
+    role : Role__300349085;
+    token : Text;
+    username : Text
+  };
+type Timestamp__301639476 = Int;
+actor {
+  stable expenses :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Expense__255157979]];
+      var elementIndex : Nat__490723111
+    };
+  stable invoices :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Invoice__785106573]];
+      var elementIndex : Nat__490723111
+    };
+  stable purchases :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Purchase__58899471]];
+      var elementIndex : Nat__490723111
+    };
+  stable sales :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Sale__289909216]];
+      var elementIndex : Nat__490723111
+    };
+  stable sessions :
+    {
+      var root : Node__46230540<Text, Session__154349959>;
+      var size : Nat__490723111
+    }
+};
