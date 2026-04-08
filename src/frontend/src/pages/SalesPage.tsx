@@ -5,6 +5,7 @@ import {
   FileText,
   PlusCircle,
   Search,
+  Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -36,8 +37,10 @@ import {
   TableHeader,
   TableRow,
 } from "../components/ui/table";
+import { useAuth } from "../hooks/useAuth";
 import { useListInvoices } from "../hooks/useInvoices";
 import {
+  useDeleteSale,
   useFinishSale,
   useGenerateInvoice,
   useListSales,
@@ -127,6 +130,7 @@ function getStoredPaymentMode(saleId: bigint): string {
 
 export default function SalesPage() {
   const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const [search, setSearch] = useState("");
   const [filterMode, setFilterMode] = useState<string>("all");
   const [finishingId, setFinishingId] = useState<bigint | null>(null);
@@ -136,9 +140,13 @@ export default function SalesPage() {
   const [finishPaymentMode, setFinishPaymentMode] =
     useState<PaymentModeValue>("cash");
 
+  // Delete confirmation state
+  const [deleteTarget, setDeleteTarget] = useState<Sale | null>(null);
+
   const { data: sales, isLoading, isError } = useListSales();
   const finishSale = useFinishSale();
   const generateInvoice = useGenerateInvoice();
+  const deleteSale = useDeleteSale();
   const { data: invoices = [] } = useListInvoices();
 
   const filtered = (sales ?? []).filter((s) => {
@@ -147,7 +155,6 @@ export default function SalesPage() {
       s.customerName.toLowerCase().includes(q) || s.phoneNumber.includes(q);
     if (!matchesSearch) return false;
     if (filterMode === "all") return true;
-    // Match filter against stored payment mode for pending, or try to guess completed
     const storedMode = getStoredPaymentMode(s.id);
     return storedMode === filterMode;
   });
@@ -191,6 +198,22 @@ export default function SalesPage() {
       );
     } finally {
       setFinishingId(null);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    const sale = deleteTarget;
+    setDeleteTarget(null);
+    try {
+      await deleteSale.mutateAsync(sale.id);
+      // Clean up stored payment mode
+      localStorage.removeItem(`paymentMode_${sale.id.toString()}`);
+      toast.success(`Sale for ${sale.customerName} deleted.`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to delete sale.",
+      );
     }
   }
 
@@ -419,6 +442,19 @@ export default function SalesPage() {
                             Invoice
                           </Button>
                         )}
+                        {isAdmin && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            data-ocid={`delete-sale-${sale.id}`}
+                            onClick={() => setDeleteTarget(sale)}
+                            disabled={deleteSale.isPending}
+                            className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10 transition-colors"
+                            aria-label={`Delete sale for ${sale.customerName}`}
+                          >
+                            <Trash2 size={14} />
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -488,6 +524,47 @@ export default function SalesPage() {
               className="bg-primary text-primary-foreground hover:bg-primary/90"
             >
               Finish &amp; Generate Invoice
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Sale Confirmation Modal */}
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-display text-foreground flex items-center gap-2">
+              <Trash2 size={18} className="text-destructive" />
+              Delete Sale
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete the sale for{" "}
+              <span className="font-semibold text-foreground">
+                {deleteTarget?.customerName}
+              </span>
+              ? This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              data-ocid="delete-modal-cancel"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmDelete}
+              data-ocid="delete-modal-confirm"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              <Trash2 size={14} className="mr-1.5" />
+              Delete
             </Button>
           </DialogFooter>
         </DialogContent>

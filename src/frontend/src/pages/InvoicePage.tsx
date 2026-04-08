@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
 import { ArrowLeft, Download, Loader2, Share2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Skeleton } from "../components/ui/skeleton";
@@ -239,11 +239,16 @@ export default function InvoicePage() {
   const navigate = useNavigate();
   const invoiceRef = useRef<HTMLDivElement>(null);
   const [isPrinting, setIsPrinting] = useState(false);
+  const [autoDownloadTriggered, setAutoDownloadTriggered] = useState(false);
+
+  // Read search params to detect ?autoDownload=true
+  const autoDownload =
+    new URLSearchParams(window.location.search).get("autoDownload") === "true";
 
   const invoiceId = BigInt(id);
   const { data: invoice, isLoading, error } = useGetInvoice(invoiceId);
 
-  async function handleDownloadPDF() {
+  const handleDownloadPDF = useCallback(async () => {
     if (!invoiceRef.current || !invoice) return;
     setIsPrinting(true);
     try {
@@ -268,7 +273,23 @@ export default function InvoicePage() {
     } finally {
       setIsPrinting(false);
     }
-  }
+  }, [invoice]);
+
+  // Auto-trigger download when ?autoDownload=true and invoice is loaded
+  useEffect(() => {
+    if (!autoDownload || !invoice || autoDownloadTriggered) return;
+    const timer = setTimeout(() => {
+      setAutoDownloadTriggered(true);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [autoDownload, invoice, autoDownloadTriggered]);
+
+  // Trigger download once autoDownloadTriggered flips to true
+  useEffect(() => {
+    if (autoDownloadTriggered && !isPrinting) {
+      handleDownloadPDF();
+    }
+  }, [autoDownloadTriggered, isPrinting, handleDownloadPDF]);
 
   function handleWhatsApp() {
     if (!invoice) return;
@@ -317,12 +338,12 @@ export default function InvoicePage() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => navigate({ to: "/sales" })}
-          data-ocid="back-to-sales"
+          onClick={() => navigate({ to: "/invoices" })}
+          data-ocid="back-to-invoices-btn"
           className="transition-smooth"
         >
           <ArrowLeft size={15} className="mr-1.5" />
-          Back to Sales
+          Back to Invoices
         </Button>
 
         <Button

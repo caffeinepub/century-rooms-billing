@@ -46,7 +46,7 @@ function PaymentBadge({ method }: { method: PaymentMethod | string }) {
 }
 
 const LOADING_ROW_KEYS = ["r0", "r1", "r2", "r3", "r4"];
-const LOADING_CELL_KEYS = ["c0", "c1", "c2", "c3", "c4", "c5"];
+const LOADING_CELL_KEYS = ["c0", "c1", "c2", "c3", "c4", "c5", "c6"];
 
 function LoadingRows() {
   return LOADING_ROW_KEYS.map((rowKey) => (
@@ -92,9 +92,11 @@ function EmptyState() {
 function InvoiceRow({
   invoice,
   onView,
+  onDownload,
 }: {
   invoice: Invoice;
   onView: (id: bigint) => void;
+  onDownload: (id: bigint) => void;
 }) {
   return (
     <TableRow
@@ -118,8 +120,10 @@ function InvoiceRow({
         {formatDate(invoice.date)}
       </TableCell>
       <TableCell>
-        <div className="flex items-center gap-2">
-          <PaymentBadge method={invoice.paymentMethod} />
+        <PaymentBadge method={invoice.paymentMethod} />
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-1">
           <Button
             variant="ghost"
             size="icon"
@@ -132,6 +136,19 @@ function InvoiceRow({
             data-ocid={`view-invoice-${invoice.id}`}
           >
             <Eye size={15} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDownload(invoice.id);
+            }}
+            aria-label={`Download PDF for invoice ${invoice.invoiceNumber}`}
+            data-ocid={`download-invoice-pdf-${invoice.id}`}
+          >
+            <Download size={15} />
           </Button>
         </div>
       </TableCell>
@@ -157,6 +174,13 @@ export default function InvoiceHistoryPage() {
 
   function handleView(id: bigint) {
     navigate({ to: "/invoices/$id", params: { id: id.toString() } });
+  }
+
+  function handleDownload(id: bigint) {
+    // Navigate to invoice page with autoDownload query param
+    // Use href assignment to preserve the query string
+    window.location.href = `/invoices/${id.toString()}?autoDownload=true`;
+    toast.info("Opening invoice for download…");
   }
 
   function handleDownloadCSV() {
@@ -229,6 +253,9 @@ export default function InvoiceHistoryPage() {
                 Date
               </TableHead>
               <TableHead className="font-semibold text-foreground">
+                Payment
+              </TableHead>
+              <TableHead className="font-semibold text-foreground">
                 Actions
               </TableHead>
             </TableRow>
@@ -238,7 +265,7 @@ export default function InvoiceHistoryPage() {
               <LoadingRows />
             ) : invoices.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="p-0">
+                <TableCell colSpan={7} className="p-0">
                   {isSearchMode ? (
                     <div
                       className="flex flex-col items-center justify-center py-12 gap-2"
@@ -271,6 +298,7 @@ export default function InvoiceHistoryPage() {
                   key={invoice.id.toString()}
                   invoice={invoice}
                   onView={handleView}
+                  onDownload={handleDownload}
                 />
               ))
             )}

@@ -88,3 +88,19 @@ export function useGenerateInvoice() {
     },
   });
 }
+
+export function useDeleteSale() {
+  const { actor } = useActor(createActor);
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation<boolean, Error, SaleId>({
+    mutationFn: async (id) => {
+      if (!actor || !user) throw new Error("Not authenticated");
+      return actor.deleteSale(user.token, id);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["sales"] });
+      qc.invalidateQueries({ queryKey: ["invoices"] });
+    },
+  });
+}
